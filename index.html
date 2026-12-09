@@ -89,7 +89,7 @@ function cloud(){
  for(let d of rows)if(d.asset){if(!/^images\/[a-f0-9-]+\.jpg$/.test(d.asset))throw Error('图片路径无效');d.pic='data:image/jpeg;base64,'+enc(new Uint8Array(await (await req(d.asset)).arrayBuffer()));cache.set(d.pic,d.asset)}
  if(remember.checked){try{localStorage.setItem(credentialKey,token)}catch{say('浏览器无法记住连接，本次仍可使用')}}else forget()
  data=rows;gate.hidden=true;app.hidden=false;draw();syncState.textContent='已连接私人资料库'
- }catch(e){if(/令牌无效|权限不足|无法读取私有仓库/.test(e.message))forget();token='';notice.textContent=e.message+'。请检查网络和授权后重试。'}finally{enter.disabled=false}
+ }catch(e){if(/令牌无效|权限不足|无法读取私有仓库/.test(e.message))forget();if(!refreshing)token='';notice.textContent=e.message+'。请检查网络和授权后重试。';if(refreshing)syncState.textContent='刷新失败 · '+e.message;}finally{enter.disabled=false;refreshData.disabled=false}
  }
  async function sync(){
  if(busy||!token||synced===version)return
