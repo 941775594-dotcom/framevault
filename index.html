@@ -277,9 +277,9 @@ function openReference(i,j){
  document.getElementById('viewerUpload').onclick=()=>uploadReference(i,index);
  document.getElementById('viewerReset').onclick=()=>{scale=1;panX=panY=0;transform()};
  stage.addEventListener('wheel',e=>{e.preventDefault();let next=Math.max(.25,Math.min(8,scale*Math.exp(-e.deltaY*.0015))),r=stage.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,ratio=next/scale;panX=x-(x-panX)*ratio;panY=y-(y-panY)*ratio;scale=next;transform()},{passive:false});
- stage.onpointerdown=e=>{if(e.button!==0||e.target.closest('button'))return;e.preventDefault();let x=e.clientX,y=e.clientY,px=panX,py=panY;stage.setPointerCapture(e.pointerId);
+ stage.onpointerdown=e=>{if(e.button!==0||e.target.closest('button'))return;e.preventDefault();let x=e.clientX,y=e.clientY,px=panX,py=panY,gestureStart=performance.now();stage.setPointerCapture(e.pointerId);
  function move(v){if(scale>1){panX=px+v.clientX-x;panY=py+v.clientY-y;transform()}}
- function end(v){stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerup',end);stage.removeEventListener('pointercancel',cancel);if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);if(Math.abs(v.clientX-x)>45&&Math.abs(v.clientX-x)>Math.abs(v.clientY-y)*1.3)step(v.clientX<x?1:-1)}
+ function end(v){stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerup',end);stage.removeEventListener('pointercancel',cancel);if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);let elapsed=Math.max(1,performance.now()-gestureStart),distance=Math.abs(v.clientX-x);if(distance>70&&elapsed<450&&distance/elapsed>.65&&distance>Math.abs(v.clientY-y)*1.5)step(v.clientX<x?1:-1)}
  function cancel(v){stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerup',end);stage.removeEventListener('pointercancel',cancel)}
  stage.addEventListener('pointermove',move);stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',cancel);
  };
