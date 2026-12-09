@@ -37,7 +37,7 @@ function manageCategory(){
 function renderCategories(cats){
  categories.innerHTML='<div id="categoryAll"></div><div id="categoryItems"></div>';
  let root=categories.querySelector('#categoryAll'),items=categories.querySelector('#categoryItems');
- let top=document.createElement('button');top.textContent='全部分类';top.classList.toggle('on',library==='all'&&!category);top.onclick=()=>switchLibrary('all');root.append(top);let styleButton=document.createElement('button');styleButton.textContent='影像风格库';styleButton.style.marginLeft='10px';styleButton.classList.toggle('on',library==='style');styleButton.onclick=()=>switchLibrary('style');root.append(styleButton);let add=document.createElement('button');add.textContent='＋';add.title='新建分类并归入提示词';add.style.marginLeft='10px';add.onclick=manageCategory;root.append(add);
+ let top=document.createElement('button');top.textContent='全部分类';top.classList.toggle('on',library==='all'&&!category);top.onclick=()=>switchLibrary('all');root.append(top);let styleButton=document.createElement('button');styleButton.textContent='影像风格库';styleButton.style.marginLeft='10px';styleButton.classList.toggle('on',library==='style');styleButton.onclick=()=>switchLibrary('style');root.append(styleButton);let add=document.createElement('button');add.textContent='＋';add.title='新建分类并归入提示词';add.style.marginLeft='10px';add.onclick=()=>{library='common';manageCategory()};root.append(add);
  for(let c of cats){let b=document.createElement('button');b.textContent=c;b.dataset.category=c;b.classList.toggle('on',category===c);items.append(b);
  let timer,drag=false,ghost=null,x=0,y=0,ox=0,oy=0,suppress=false;
  b.onclick=()=>{if(suppress){suppress=false;return}library='common';category=c;draw()};
