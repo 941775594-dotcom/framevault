@@ -144,7 +144,14 @@ function cardContext(e,i){if(data[i].stackId)return stackContext(e,i);
 function stackName(id){let d=data.find(d=>d.stackId===id&&d.stackName);if(d)return d.stackName;let ids=[...new Set(data.map(d=>d.stackId).filter(Boolean))];let used=new Set(data.map(d=>d.stackName).filter(Boolean));for(let key of ids){let existing=data.find(d=>d.stackId===key&&d.stackName);if(existing)continue;let n=0,name='未命名';while(used.has(name))name='未命名'+(++n);used.add(name);if(key===id)return name}return '未命名'}
 function unusedStackName(){let used=new Set([...new Set(data.map(d=>d.stackId).filter(Boolean))].map(stackName)),n=0,name='未命名';while(used.has(name))name='未命名'+(++n);return name}
 function dissolveStack(id){let members=data.filter(d=>d.stackId===id),name=stackName(id);if(!confirm('确认删除分组「'+name+'」？\n包含：'+members.map(d=>d.name).join('、')+'\n仅解散打包，提示词全部保留。'))return;recordDeletion({kind:'stack',name,stackId:id,members:members.map(d=>({name:d.name,md:d.md,cover:!!d.stackCover}))});save(data.map(d=>{let n={...d};if(n.stackId===id){delete n.stackId;delete n.stackCover;delete n.stackName}return n}));if(box.open)box.close();offerUndo()}
-function stackContext(e,i){e.preventDefault();document.getElementById('categoryMenu')?.remove();let id=data[i].stackId,menu=document.createElement('div');menu.id='categoryMenu';Object.assign(menu.style,{position:'fixed',left:Math.min(e.clientX,innerWidth-180)+'px',top:Math.min(e.clientY,innerHeight-120)+'px',zIndex:2000,background:'#24262b',padding:'6px',border:'1px solid #555',borderRadius:'9px'});for(let label of ['重命名','删除分组']){let b=document.createElement('button');b.textContent=label;b.style.display='block';b.onclick=()=>{menu.remove();if(label==='删除分组')return dissolveStack(id);let name=prompt('分组名称',stackName(id))?.trim();if(!name)return;if([...new Set(data.map(d=>d.stackId).filter(k=>k&&k!==id))].some(k=>stackName(k)===name))return say('已有同名分组');save(data.map(d=>d.stackId===id?{...d,stackName:name}:d))};menu.append(b)}document.body.append(menu);setTimeout(()=>document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.remove()},{once:true}),0)}
+function renameStackDialog(id){
+ show('<h2>重命名分组</h2><label>分组名称 <input id="stackRenameInput" maxlength="80" style="width:100%"></label><p id="stackRenameError" role="status"></p><div class="row"><button class="hot" id="saveStackRename">保存</button><button onclick="backDialog()">取消</button></div>');
+ let input=document.getElementById('stackRenameInput'),error=document.getElementById('stackRenameError');input.value=stackName(id);input.focus();input.select();
+ function submit(){let name=input.value.trim();if(!name){error.textContent='请输入分组名称';return}if([...new Set(data.map(d=>d.stackId).filter(k=>k&&k!==id))].some(k=>stackName(k)===name)){error.textContent='已有同名分组，请换一个名称';return}
+ if(save(data.map(d=>d.stackId===id?{...d,stackName:name}:d))){closeAllDialogs();say('分组已重命名为「'+name+'」')}}
+ document.getElementById('saveStackRename').onclick=submit;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
+}
+function stackContext(e,i){e.preventDefault();document.getElementById('categoryMenu')?.remove();let id=data[i].stackId,menu=document.createElement('div');menu.id='categoryMenu';Object.assign(menu.style,{position:'fixed',left:Math.min(e.clientX,innerWidth-180)+'px',top:Math.min(e.clientY,innerHeight-120)+'px',zIndex:2000,background:'#24262b',padding:'6px',border:'1px solid #555',borderRadius:'9px'});for(let label of ['重命名','删除分组']){let b=document.createElement('button');b.textContent=label;b.style.display='block';b.onclick=()=>{menu.remove();if(label==='删除分组')return dissolveStack(id);renameStackDialog(id)};menu.append(b)}document.body.append(menu);setTimeout(()=>document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.remove()},{once:true}),0)}
 function categoryMenu(e,c){
  document.getElementById('categoryMenu')?.remove();
  let menu=document.createElement('div');menu.id='categoryMenu';menu.setAttribute('role','menu');Object.assign(menu.style,{position:'fixed',left:Math.min(e.clientX,innerWidth-190)+'px',top:Math.min(e.clientY,innerHeight-180)+'px',zIndex:2000,background:'#24262b',border:'1px solid #555',borderRadius:'10px',padding:'6px',boxShadow:'0 12px 30px #0009',minWidth:'170px'});
@@ -303,7 +310,7 @@ function backDialog(){
  let previous=dialogTrail.pop();dialogCurrent=previous;replayingDialog=true;
  try{previous.fn(...previous.args)}finally{replayingDialog=false}
 }
-for(let name of ['detail','openReference','openStack','edit','compose','showDeleted','manageCategory','editCategory','organize']){
+for(let name of ['detail','openReference','openStack','edit','compose','showDeleted','manageCategory','editCategory','organize','renameStackDialog']){
  let original=window[name];
  window[name]=function(...args){
  if(!replayingDialog){
