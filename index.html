@@ -269,7 +269,7 @@ function openReference(i,j){
  function cancel(v){stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerup',end);stage.removeEventListener('pointercancel',cancel)}
  stage.addEventListener('pointermove',move);stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',cancel);
  };
- stage.ondblclick=e=>{if(e.target.closest('button'))return;scale=Math.min(8,scale*1.4);transform()};stage.tabIndex=0;stage.onkeydown=e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}};display();stage.focus();
+ stage.ondblclick=e=>{if(e.target.closest('button'))return;if(scale>1.001){scale=1;panX=panY=0}else{scale=1.4;panX=panY=0}transform()};stage.tabIndex=0;stage.onkeydown=e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}};display();stage.focus();
 }
 function uploadReference(i,j){
  let input=document.createElement('input');input.type='file';input.accept='image/*';input.onchange=async()=>{if(!input.files.length)return;try{let image=await createImageBitmap(input.files[0]),canvas=document.createElement('canvas'),scale=Math.min(1,1400/Math.max(image.width,image.height));canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close();let pic=canvas.toDataURL('image/jpeg',.82);if(j===0)change(i,{pic});else change(i,{references:{...(data[i].references||{}),[j]:pic}});detail(i)}catch{say('图片读取失败，请重试')}};input.click();
