@@ -62,13 +62,8 @@ function installCardResize(){
  if(e.button!==0)return;e.preventDefault();e.stopPropagation();
  let x=e.clientX,y=e.clientY,r=card.getBoundingClientRect(),last={width:r.width,height:r.height},mode=null,frame=0,pending=null;
  card.classList.add('resizing-card','custom-size-card');handle.setPointerCapture(e.pointerId);
- function render(){frame=0;if(!pending)return;let dx=pending.x-x,dy=pending.y-y;if(!mode&&Math.hypot(dx,dy)>4){let ax=Math.abs(dx),ay=Math.abs(dy);mode=ax>ay*2.2?'horizontal':ay>ax*2.2?'vertical':'diagonal'}if(!mode)return;
- let w=r.width,h=r.height;
- if(mode==='horizontal')w+=dx;
- else if(mode==='vertical')h+=dy;
- else{let delta=(dx/r.width+dy/r.height)/2,scale=Math.max(baseWidth/r.width,baseHeight/r.height,1+delta);w=r.width*scale;h=r.height*scale;if(w>maxWidth){h*=maxWidth/w;w=maxWidth}}
- last=applySize(w,h);
- }
+ function render(){frame=0;if(!pending)return;let dx=pending.x-x,dy=pending.y-y;last=applySize(r.width+dx,r.height+dy)}
+
  function move(v){v.preventDefault();pending={x:v.clientX,y:v.clientY};if(!frame)frame=requestAnimationFrame(render)}
  function finish(v){if(frame)cancelAnimationFrame(frame);render();handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);card.classList.remove('resizing-card');if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);window.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation()},{once:true,capture:true});change(i,{cardSize:last})}
 
