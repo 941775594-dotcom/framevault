@@ -100,7 +100,7 @@ function renameCategory(c){
  save(data.map(d=>libraryOf(d)==='common'?{...d,category:d.category===c?name:d.category,categoryOrder:order}:d));
 }
 function deleteCategory(c){
- if(!confirm('删除「'+c+'」分类？其中提示词会保留并移至未分类。'))return;
+ let members=data.filter(d=>libraryOf(d)==='common'&&d.category===c);let warning=members.length?'该分类下还包含 '+members.length+' 条提示词：\n\n'+members.map((d,i)=>(i+1)+'. '+d.name).join('\n')+'\n\n确认删除「'+c+'」分类吗？\n提示词不会删除，将保留并移至未分类。':'确认删除空分类「'+c+'」吗？';if(!confirm(warning))return;
  recordDeletion({kind:'category',name:c,order:categoryRegistry(),members:data.filter(d=>libraryOf(d)==='common'&&d.category===c).map(d=>({name:d.name,md:d.md}))});let order=categoryRegistry().filter(v=>v!==c);category='';
  save(data.map(d=>libraryOf(d)==='common'?{...d,category:d.category===c?'':d.category,categoryOrder:order}:d));offerUndo();
 }
